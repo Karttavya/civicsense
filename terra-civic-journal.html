@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0e1409">
+<title>Terra — Civic Impact Journal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0e1409;
+  --bg2: #131a0e;
+  --card: #1b2215;
+  --card2: #232d1a;
+  --border: rgba(120, 150, 84, 0.16);
+  --border-strong: rgba(120, 150, 84, 0.32);
+  --green: #7dba4e;
+  --green-dim: #4e7a2c;
+  --green-pale: rgba(125, 186, 78, 0.1);
+  --cream: #e8dfc8;
+  --cream-dim: #a89f88;
+  --gold: #c4a35a;
+  --gold-pale: rgba(196, 163, 90, 0.12);
+  --sage: #7a9e65;
+  --muted: rgba(232, 223, 200, 0.38);
+  --danger: #c45a5a;
+  --blue: rgba(56, 138, 221, 0.8);
+  --amber: rgba(239, 159, 39, 0.8);
+  --teal: rgba(93, 202, 165, 0.8);
+  --pink: rgba(212, 83, 126, 0.8);
+  --font-d: 'Cormorant Garamond', Georgia, serif;
+  --font-b: 'DM Sans', system-ui, sans-serif;
+  --r: 16px;
+  --r-sm: 10px;
+  --r-pill: 100px;
+  --nav-h: 66px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 100%; height: 100%;
+  background: #080c06;
+  font-family: var(--font-b);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+input, textarea, button, select { font-family: inherit; }
+button { cursor: pointer; border: none; background: none; -webkit-tap-highlight-color: transparent; }
+img { display: block; max-width: 100%; }
+::-webkit-scrollbar { display: none; }
+* { scrollbar-width: none; }
+
+/* ── APP SHELL ── */
+#app {
+  width: 100%; height: 100%;
+  max-width: 430px;
+  margin: 0 auto;
+  position: relative;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+/* ── SCREENS ── */
+.screen {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.32s ease, transform 0.32s ease;
+  transform: translateY(14px);
+}
+.screen.active {
+  opacity: 1; pointer-events: all; transform: translateY(0);
+}
+.screen.slide-out {
+  opacity: 0; transform: translateY(-10px); transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+/* ── BOTTOM NAV ── */
+#bottom-nav {
+  position: fixed;
+  bottom: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 100%; max-width: 430px;
+  height: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px));
+  background: rgba(11, 16, 7, 0.94);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-top: 1px solid var(--border);
+  display: flex; align-items: flex-start; justify-content: space-around;
+  padding-top: 10px;
+  z-index: 100;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.28s;
+}
+#bottom-nav.visible { opacity: 1; pointer-events: all; }
+.nav-btn {
+  display: flex; flex-direction: column;
+  align-items: center; gap: 4px;
+  padding: 6px 22px;
+  color: var(--muted);
+  font-size: 10px; font-weight: 500;
+  letter-spacing: 0.07em; text-transform: uppercase;
+  transition: color 0.2s;
+}
+.nav-btn.active { color: var(--green); }
+.nav-btn svg { width: 22px; height: 22px; }
+
+/* ── SHARED COMPONENTS ── */
+.btn-primary {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  background: var(--green); color: #0a1007;
+  font-size: 14px; font-weight: 500; letter-spacing: 0.04em;
+  padding: 15px 36px; border-radius: var(--r-pill);
+  transition: transform 0.15s, background 0.15s;
+  min-width: 180px;
+}
+.btn-primary:active { transform: scale(0.97); }
+
+.section-label {
+  font-size: 10px; font-weight: 500;
+  letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--muted);
+  padding: 0 20px; margin-bottom: 12px;
+}
+
+/* ── SPLASH SCREEN ── */
+#screen-splash {
+  background: var(--bg);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  text-align: center; padding: 48px 32px;
+}
+.splash-orb {
+  position: absolute; border-radius: 50%; pointer-events: none;
+  animation: orb-pulse 9s ease-in-out infinite;
+}
+.orb-1 {
+  width: 300px; height: 300px;
+  background: radial-gradient(circle, rgba(125,186,78,0.05) 0%, transparent 65%);
+  top: -80px; left: -90px; animation-delay: 0s;
+}
+.orb-2 {
+  width: 220px; height: 220px;
+  background: radial-gradient(circle, rgba(196,163,90,0.05) 0%, transparent 65%);
+  bottom: 80px; right: -70px; animation-delay: 3.5s;
+}
+.orb-3 {
+  width: 160px; height: 160px;
+  background: radial-gradient(circle, rgba(125,186,78,0.04) 0%, transparent 65%);
+  bottom: 220px; left: 20px; animation-delay: 6s;
+}
+@keyframes orb-pulse {
+  0%,100% { transform: scale(1) translateY(0); }
+  50% { transform: scale(1.08) translateY(-18px); }
+}
+.leaf-particle {
+  position: absolute; opacity: 0;
+  animation: leaf-drift linear infinite;
+  pointer-events: none;
+}
+@keyframes leaf-drift {
+  0% { opacity: 0; transform: translateY(-10px) rotate(0deg) scale(1); }
+  8% { opacity: 0.18; }
+  92% { opacity: 0.08; }
+  100% { opacity: 0; transform: translateY(105vh) rotate(420deg) scale(0.7); }
+}
+.splash-logo {
+  font-family: var(--font-d);
+  font-size: 12px; font-weight: 400;
+  letter-spacing: 0.45em; text-transform: uppercase;
+  color: var(--sage); margin-bottom: 52px;
+  animation: fadein 0.9s ease both;
+}
+.splash-quote {
+  font-family: var(--font-d);
+  font-size: 27px; font-weight: 300; font-style: italic;
+  line-height: 1.45; color: var(--cream);
+  margin-bottom: 20px;
+  animation: fadein 0.9s ease 0.35s both;
+}
+.splash-attr {
+  font-size: 11px; color: var(--cream-dim);
+  letter-spacing: 0.18em; text-transform: uppercase;
+  margin-bottom: 72px;
+  animation: fadein 0.9s ease 0.55s both;
+}
+.splash-cta { animation: fadein 0.9s ease 0.75s both; }
+@keyframes fadein {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── AUTH SCREEN ── */
+#screen-auth {
+  padding: 0 26px 40px;
+  display: flex; flex-direction: column;
+  min-height: 100%;
+}
+.auth-top {
+  padding: 60px 0 36px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 28px;
+}
+.auth-logo {
+  font-family: var(--font-d);
+  font-size: 12px; letter-spacing: 0.45em; text-transform: uppercase;
+  color: var(--sage); margin-bottom: 16px;
+}
+.auth-title {
+  font-family: var(--font-d);
+  font-size: 38px; font-weight: 300;
+  line-height: 1.15; color: var(--cream);
+  margin-bottom: 10px;
+}
+.auth-sub { font-size: 14px; color: var(--cream-dim); }
+.auth-tabs {
+  display: flex; gap: 0;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  padding: 4px; margin-bottom: 28px;
+}
+.auth-tab {
+  flex: 1; text-align: center;
+  padding: 11px; border-radius: var(--r-pill);
+  font-size: 14px; font-weight: 500;
+  color: var(--cream-dim);
+  transition: all 0.22s;
+}
+.auth-tab.active { background: var(--green); color: #0a1007; }
+.form-group { margin-bottom: 14px; }
+.form-label {
+  display: block; font-size: 11px; font-weight: 500;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--cream-dim); margin-bottom: 7px;
+}
+.form-input {
+  width: 100%;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 14px 16px; font-size: 15px; color: var(--cream);
+  outline: none; transition: border-color 0.2s;
+}
+.form-input:focus { border-color: var(--green); }
+.form-input::placeholder { color: var(--muted); }
+.auth-actions { margin-top: 22px; display: flex; flex-direction: column; gap: 11px; }
+.btn-auth-main {
+  width: 100%; padding: 16px;
+  background: var(--green); color: #0a1007;
+  font-size: 15px; font-weight: 500;
+  border-radius: var(--r-sm);
+  transition: transform 0.15s;
+}
+.btn-auth-main:active { transform: scale(0.98); }
+.divider {
+  display: flex; align-items: center; gap: 12px;
+  color: var(--muted); font-size: 12px;
+}
+.divider::before, .divider::after {
+  content: ''; flex: 1; height: 1px; background: var(--border);
+}
+.btn-google {
+  width: 100%; padding: 14px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--r-sm); color: var(--cream);
+  font-size: 14px;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  transition: background 0.18s;
+}
+.btn-google:active { background: var(--card2); }
+.auth-footer {
+  margin-top: auto; padding-top: 28px;
+  text-align: center; font-size: 13px; color: var(--muted);
+}
+.auth-footer span { color: var(--sage); text-decoration: underline; cursor: pointer; }
+
+/* ── HOME SCREEN ── */
+#screen-home {
+  padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 16px);
+}
+.home-hero {
+  padding: 54px 20px 28px;
+  position: relative; overflow: hidden;
+}
+.hero-glow {
+  position: absolute; top: -30px; right: -50px;
+  width: 210px; height: 210px;
+  background: radial-gradient(circle, rgba(125,186,78,0.06) 0%, transparent 68%);
+  border-radius: 50%; pointer-events: none;
+}
+.greeting-eyebrow {
+  font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--sage); margin-bottom: 6px;
+}
+.greeting-name {
+  font-family: var(--font-d);
+  font-size: 32px; font-weight: 400;
+  color: var(--cream); margin-bottom: 18px;
+}
+.streak-pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  padding: 8px 16px;
+}
+.streak-num { font-size: 14px; font-weight: 500; color: var(--gold); }
+.streak-lbl { font-size: 12px; color: var(--cream-dim); }
+
+/* ACTION GRID */
+.action-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr);
+  gap: 11px; padding: 0 14px; margin-bottom: 30px;
+}
+.action-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 18px 15px;
+  cursor: pointer;
+  transition: transform 0.14s, border-color 0.2s;
+  position: relative; overflow: hidden;
+  animation: fadein 0.5s ease both;
+}
+.action-card:active { transform: scale(0.96); border-color: var(--border-strong); }
+.action-icon {
+  width: 44px; height: 44px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; margin-bottom: 11px;
+}
+.action-title { font-size: 14px; font-weight: 500; color: var(--cream); margin-bottom: 4px; line-height: 1.3; }
+.action-eg { font-size: 11px; color: var(--muted); line-height: 1.45; }
+.action-card.custom-card {
+  grid-column: span 2;
+  flex-direction: row; display: flex;
+  align-items: center; gap: 14px; padding: 15px;
+}
+.custom-card .action-icon { margin-bottom: 0; flex-shrink: 0; }
+
+.cat-waste .action-icon { background: rgba(196,163,90,0.13); }
+.cat-water .action-icon { background: rgba(56,138,221,0.13); }
+.cat-transport .action-icon { background: rgba(125,186,78,0.13); }
+.cat-energy .action-icon { background: rgba(239,159,39,0.13); }
+.cat-civic .action-icon { background: rgba(212,83,126,0.13); }
+.cat-nature .action-icon { background: rgba(93,202,165,0.13); }
+.cat-custom .action-icon { background: rgba(232,223,200,0.07); }
+
+/* RECENT */
+.recent-section { padding: 0 14px; margin-bottom: 10px; }
+.recent-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 14px; display: flex; gap: 12px;
+  margin-bottom: 10px; cursor: pointer;
+  transition: border-color 0.18s;
+}
+.recent-card:active { border-color: var(--border-strong); }
+.recent-thumb {
+  width: 52px; height: 52px; border-radius: 10px;
+  object-fit: cover; flex-shrink: 0;
+  background: var(--card2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; overflow: hidden;
+}
+.recent-content { flex: 1; min-width: 0; }
+.recent-cat-lbl { font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--sage); margin-bottom: 3px; }
+.recent-text { font-size: 13px; color: var(--cream); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 3px; }
+.recent-date { font-size: 11px; color: var(--muted); }
+
+/* ── ENTRY SCREEN ── */
+#screen-entry { padding-bottom: 40px; }
+.entry-header {
+  position: sticky; top: 0;
+  background: rgba(12, 17, 8, 0.92);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  z-index: 10; padding: 46px 18px 14px;
+  display: flex; align-items: center; gap: 13px;
+  border-bottom: 1px solid var(--border);
+}
+.btn-back {
+  width: 38px; height: 38px; flex-shrink: 0;
+  background: var(--card); border: 1px solid var(--border); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.15s;
+}
+.btn-back:active { background: var(--card2); }
+.entry-header-info { flex: 1; }
+.entry-cat-lbl { font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--sage); margin-bottom: 2px; }
+.entry-heading { font-family: var(--font-d); font-size: 22px; font-weight: 400; color: var(--cream); }
+.entry-cat-ico { font-size: 28px; }
+
+.entry-body { padding: 22px 18px; }
+.entry-prompt {
+  background: var(--card); border: 1px solid var(--border);
+  border-left: 3px solid var(--green);
+  border-radius: 0 var(--r-sm) var(--r-sm) 0;
+  padding: 14px 15px; font-size: 13px; color: var(--cream-dim);
+  font-style: italic; line-height: 1.6; margin-bottom: 18px;
+}
+.entry-textarea {
+  width: 100%; min-height: 130px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 15px; font-size: 15px; color: var(--cream);
+  resize: none; outline: none;
+  transition: border-color 0.2s; line-height: 1.65;
+}
+.entry-textarea:focus { border-color: var(--green); }
+.entry-textarea::placeholder { color: var(--muted); }
+
+.field-label {
+  font-size: 11px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--muted); margin: 20px 0 10px;
+}
+.img-drop {
+  background: var(--card); border: 1.5px dashed var(--border-strong);
+  border-radius: var(--r-sm);
+  padding: 28px 20px; text-align: center; cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+.img-drop:active { background: var(--card2); }
+.img-drop-ico { font-size: 28px; margin-bottom: 8px; opacity: 0.55; }
+.img-drop-txt { font-size: 13px; color: var(--muted); }
+.img-preview-box {
+  position: relative; display: none; border-radius: var(--r-sm); overflow: hidden;
+}
+.img-preview-box.show { display: block; }
+.img-preview-box img { width: 100%; height: 200px; object-fit: cover; }
+.img-remove-btn {
+  position: absolute; top: 8px; right: 8px;
+  width: 28px; height: 28px;
+  background: rgba(11, 16, 7, 0.82); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; color: var(--cream);
+}
+.tags-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.tag-chip {
+  padding: 7px 14px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  font-size: 12px; color: var(--cream-dim);
+  cursor: pointer; transition: all 0.14s; user-select: none;
+}
+.tag-chip.on {
+  background: var(--green-pale); border-color: var(--green); color: var(--green);
+}
+.char-counter {
+  text-align: right; font-size: 11px; color: var(--muted); margin-top: 6px;
+}
+.btn-submit {
+  width: 100%; padding: 16px;
+  background: var(--green); color: #0a1007;
+  font-size: 15px; font-weight: 500;
+  border-radius: var(--r-sm); margin-top: 26px;
+  transition: transform 0.15s, opacity 0.15s;
+}
+.btn-submit:active { transform: scale(0.98); }
+.btn-submit:disabled { opacity: 0.4; pointer-events: none; }
+
+/* ── TIMELINE SCREEN ── */
+#screen-timeline {
+  padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 16px);
+}
+.tl-header { padding: 54px 20px 22px; }
+.tl-title { font-family: var(--font-d); font-size: 34px; font-weight: 300; color: var(--cream); margin-bottom: 6px; }
+.tl-sub { font-size: 14px; color: var(--cream-dim); }
+.tl-stats {
+  display: flex; gap: 10px; padding: 0 20px 22px;
+}
+.stat-box {
+  flex: 1; background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--r-sm); padding: 14px 10px; text-align: center;
+}
+.stat-num { font-family: var(--font-d); font-size: 28px; font-weight: 400; color: var(--cream); line-height: 1; margin-bottom: 4px; }
+.stat-lbl { font-size: 10px; color: var(--muted); letter-spacing: 0.06em; }
+
+.tl-list { padding: 0 14px; }
+.tl-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--r); overflow: hidden;
+  margin-bottom: 14px;
+  animation: fadein 0.45s ease both;
+}
+.tl-card-img { width: 100%; height: 175px; object-fit: cover; display: block; }
+.tl-card-body { padding: 15px; }
+.tl-meta { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.tl-cat-badge {
+  font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
+  background: var(--green-pale); color: var(--green);
+  padding: 3px 10px; border-radius: var(--r-pill);
+}
+.tl-date { font-size: 11px; color: var(--muted); margin-left: auto; }
+.tl-text { font-size: 14px; color: var(--cream); line-height: 1.6; margin-bottom: 10px; }
+.tl-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tl-tag {
+  font-size: 11px; color: var(--sage);
+  background: rgba(122,158,101,0.09);
+  padding: 3px 9px; border-radius: var(--r-pill);
+}
+
+.empty-state {
+  text-align: center; padding: 60px 32px;
+}
+.empty-ico { font-size: 44px; margin-bottom: 14px; opacity: 0.35; }
+.empty-h { font-family: var(--font-d); font-size: 22px; font-weight: 300; color: var(--cream-dim); margin-bottom: 8px; }
+.empty-p { font-size: 14px; color: var(--muted); }
+
+/* ── PROFILE SCREEN ── */
+#screen-profile {
+  padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 16px);
+}
+.profile-header { padding: 54px 20px 28px; }
+.profile-ava {
+  width: 70px; height: 70px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--green-dim), var(--sage));
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-d); font-size: 30px; color: var(--cream);
+  margin-bottom: 14px;
+}
+.profile-name { font-family: var(--font-d); font-size: 26px; font-weight: 400; color: var(--cream); margin-bottom: 3px; }
+.profile-email { font-size: 13px; color: var(--muted); }
+
+.wq-block {
+  margin: 0 14px 18px;
+  background: var(--card); border: 1px solid var(--border);
+  border-left: 3px solid var(--gold);
+  border-radius: 0 var(--r) var(--r) 0;
+  padding: 16px 15px;
+}
+.wq-lbl { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 8px; }
+.wq-text { font-family: var(--font-d); font-size: 17px; font-style: italic; font-weight: 300; color: var(--cream); line-height: 1.55; }
+
+.impact-block {
+  margin: 0 14px 18px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 16px 15px;
+}
+.impact-title {
+  font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 14px;
+}
+.impact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.impact-item {
+  background: var(--card2); border: 1px solid var(--border);
+  border-radius: var(--r-sm); padding: 12px;
+}
+.impact-val { font-family: var(--font-d); font-size: 24px; font-weight: 400; color: var(--cream); line-height: 1; margin-bottom: 4px; }
+.impact-lbl { font-size: 11px; color: var(--muted); }
+
+.profile-section {
+  margin: 0 14px 18px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--r); overflow: hidden;
+}
+.profile-row {
+  display: flex; align-items: center;
+  padding: 15px; border-bottom: 1px solid var(--border);
+  cursor: pointer; transition: background 0.15s;
+}
+.profile-row:last-child { border-bottom: none; }
+.profile-row:active { background: var(--card2); }
+.pr-ico { font-size: 18px; margin-right: 13px; }
+.pr-info { flex: 1; }
+.pr-main { font-size: 14px; color: var(--cream); }
+.pr-sub { font-size: 12px; color: var(--muted); margin-top: 1px; }
+.pr-arr { font-size: 18px; color: var(--muted); }
+
+.btn-logout {
+  margin: 0 14px 8px;
+  width: calc(100% - 28px);
+  padding: 14px; background: transparent;
+  border: 1px solid rgba(196,90,90,0.28);
+  border-radius: var(--r-sm); color: var(--danger);
+  font-size: 14px; transition: background 0.18s;
+}
+.btn-logout:active { background: rgba(196,90,90,0.09); }
+
+/* ── SUGGESTION SHEET ── */
+#suggestion-overlay {
+  position: fixed; inset: 0;
+  background: rgba(6, 9, 4, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  z-index: 200;
+  display: flex; align-items: flex-end;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.3s;
+  max-width: 430px; left: 50%; transform: translateX(-50%);
+}
+#suggestion-overlay.open { opacity: 1; pointer-events: all; }
+.sug-sheet {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-bottom: none; border-radius: var(--r) var(--r) 0 0;
+  width: 100%; padding: 0 18px 40px;
+  transform: translateY(40px);
+  transition: transform 0.32s cubic-bezier(0.33, 1, 0.68, 1);
+  max-height: 85vh; overflow-y: auto;
+}
+#suggestion-overlay.open .sug-sheet { transform: translateY(0); }
+.sug-handle {
+  width: 34px; height: 4px; background: var(--border-strong);
+  border-radius: 2px; margin: 13px auto 22px;
+}
+.sug-success { text-align: center; margin-bottom: 22px; }
+.sug-check {
+  width: 54px; height: 54px;
+  background: var(--green-pale); border: 2px solid var(--green);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 13px;
+  font-size: 22px; color: var(--green);
+}
+.sug-title { font-family: var(--font-d); font-size: 26px; font-weight: 400; color: var(--cream); margin-bottom: 5px; }
+.sug-sub { font-size: 13px; color: var(--cream-dim); }
+.sug-list-lbl {
+  font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 11px;
+}
+.sug-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--r-sm); padding: 14px 15px; margin-bottom: 10px;
+}
+.sug-card-ico { font-size: 18px; margin-bottom: 6px; }
+.sug-card-title { font-size: 14px; font-weight: 500; color: var(--cream); margin-bottom: 4px; }
+.sug-card-text { font-size: 12px; color: var(--cream-dim); line-height: 1.55; }
+.sug-actions { display: flex; gap: 10px; margin-top: 18px; }
+.btn-sug-primary {
+  flex: 1; padding: 14px;
+  background: var(--green); color: #0a1007;
+  font-size: 14px; font-weight: 500;
+  border-radius: var(--r-sm); transition: transform 0.15s;
+}
+.btn-sug-primary:active { transform: scale(0.98); }
+.btn-sug-ghost {
+  padding: 14px 20px;
+  background: var(--card); border: 1px solid var(--border);
+  color: var(--cream-dim); font-size: 14px;
+  border-radius: var(--r-sm); transition: background 0.15s;
+}
+.btn-sug-ghost:active { background: var(--card2); }
+
+/* ── TOAST ── */
+#toast {
+  position: fixed; bottom: calc(var(--nav-h) + 14px); left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--card2); border: 1px solid var(--border-strong);
+  border-radius: var(--r-pill);
+  padding: 10px 20px; font-size: 13px; color: var(--cream);
+  white-space: nowrap; z-index: 300;
+  opacity: 0; transition: opacity 0.25s, transform 0.25s;
+  pointer-events: none;
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ════════ SPLASH ════════ -->
+<div id="screen-splash" class="screen active">
+  <div class="splash-orb orb-1"></div>
+  <div class="splash-orb orb-2"></div>
+  <div class="splash-orb orb-3"></div>
+  <span class="leaf-particle" style="left:18%;font-size:16px;animation-duration:16s;animation-delay:0s">🍃</span>
+  <span class="leaf-particle" style="left:55%;font-size:12px;animation-duration:11s;animation-delay:3s">🌿</span>
+  <span class="leaf-particle" style="left:78%;font-size:14px;animation-duration:18s;animation-delay:7s">🍂</span>
+  <span class="leaf-particle" style="left:38%;font-size:10px;animation-duration:13s;animation-delay:5s">🌱</span>
+
+  <p class="splash-logo">Terra</p>
+  <h1 class="splash-quote" id="splash-quote">"The earth does not belong to us.<br>We belong to the earth."</h1>
+  <p class="splash-attr" id="splash-attr">— Chief Seattle</p>
+  <div class="splash-cta">
+    <button class="btn-primary" onclick="navigateFromSplash()">
+      Begin Today
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<!-- ════════ AUTH ════════ -->
+<div id="screen-auth" class="screen">
+  <div class="auth-top">
+    <p class="auth-logo">Terra</p>
+    <h1 class="auth-title">Your civic<br>journal</h1>
+    <p class="auth-sub">Document your impact. One act at a time.</p>
+  </div>
+
+  <div class="auth-tabs">
+    <div class="auth-tab active" id="tab-login" onclick="switchTab('login')">Sign in</div>
+    <div class="auth-tab" id="tab-signup" onclick="switchTab('signup')">Sign up</div>
+  </div>
+
+  <div id="form-login">
+    <div class="form-group">
+      <label class="form-label">Email</label>
+      <input class="form-input" type="email" id="l-email" placeholder="you@example.com">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input class="form-input" type="password" id="l-pass" placeholder="••••••••">
+    </div>
+  </div>
+
+  <div id="form-signup" style="display:none">
+    <div class="form-group">
+      <label class="form-label">Your Name</label>
+      <input class="form-input" type="text" id="s-name" placeholder="e.g. Priya, Arjun...">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Email</label>
+      <input class="form-input" type="email" id="s-email" placeholder="you@example.com">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input class="form-input" type="password" id="s-pass" placeholder="Min. 6 characters">
+    </div>
+  </div>
+
+  <div class="auth-actions">
+    <button class="btn-auth-main" id="btn-auth" onclick="doAuth()">Sign in</button>
+    <div class="divider">or</div>
+    <button class="btn-google" onclick="doGoogle()">
+      <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z"/><path fill="#FBBC05" d="M3.964 10.712A5.413 5.413 0 0 1 3.682 9c0-.593.102-1.17.282-1.712V4.956H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.044l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.956L3.964 6.288C4.672 4.161 6.656 3.58 9 3.58z"/></svg>
+      Continue with Google
+    </button>
+  </div>
+
+  <div class="auth-footer">
+    <span onclick="doAnon()">Continue anonymously</span> — journal saved on this device
+  </div>
+</div>
+
+<!-- ════════ HOME ════════ -->
+<div id="screen-home" class="screen">
+  <div class="home-hero">
+    <div class="hero-glow"></div>
+    <p class="greeting-eyebrow" id="h-greeting">Good morning</p>
+    <h2 class="greeting-name" id="h-name">Hello, friend</h2>
+    <div class="streak-pill">
+      <span style="font-size:16px">🔥</span>
+      <span class="streak-num" id="h-streak">0</span>
+      <span class="streak-lbl">day streak</span>
+    </div>
+  </div>
+
+  <p class="section-label">What did you do today?</p>
+  <div class="action-grid" id="action-grid"></div>
+
+  <div id="recent-wrap" style="display:none">
+    <p class="section-label">Recent entries</p>
+    <div class="recent-section" id="recent-list"></div>
+  </div>
+</div>
+
+<!-- ════════ ENTRY ════════ -->
+<div id="screen-entry" class="screen">
+  <div class="entry-header">
+    <button class="btn-back" onclick="goBack()">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+        <path d="M11 4l-5 5 5 5" stroke="#e8dfc8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+    <div class="entry-header-info">
+      <p class="entry-cat-lbl" id="e-cat-lbl">Category</p>
+      <h2 class="entry-heading" id="e-title">Log Entry</h2>
+    </div>
+    <div class="entry-cat-ico" id="e-icon"></div>
+  </div>
+
+  <div class="entry-body">
+    <div class="entry-prompt" id="e-prompt">What did you do today?</div>
+
+    <textarea class="entry-textarea" id="e-text"
+      placeholder="Tell the story of this moment... What did you do? Where were you? How did it feel?"
+      rows="6" oninput="onEntryInput()"></textarea>
+    <div class="char-counter"><span id="e-char">0</span> / 500</div>
+
+    <p class="field-label">Add a photo (optional)</p>
+    <div class="img-drop" id="img-drop" onclick="document.getElementById('img-file').click()">
+      <div class="img-drop-ico">📷</div>
+      <p class="img-drop-txt">Tap to add a photo from camera or gallery</p>
+    </div>
+    <div class="img-preview-box" id="img-prev-box">
+      <img id="img-prev" src="" alt="Preview">
+      <button class="img-remove-btn" onclick="clearImage()">✕</button>
+    </div>
+    <input type="file" id="img-file" accept="image/*" capture="environment" style="display:none" onchange="onImagePick(this)">
+
+    <p class="field-label">Tags</p>
+    <div class="tags-row" id="tags-row"></div>
+
+    <button class="btn-submit" id="btn-submit" onclick="doSubmit()" disabled>
+      Save to Journal ✦
+    </button>
+  </div>
+</div>
+
+<!-- ════════ TIMELINE ════════ -->
+<div id="screen-timeline" class="screen">
+  <div class="tl-header">
+    <h2 class="tl-title">Your Journal</h2>
+    <p class="tl-sub">A record of your small, meaningful acts</p>
+  </div>
+  <div class="tl-stats">
+    <div class="stat-box">
+      <div class="stat-num" id="s-entries">0</div>
+      <div class="stat-lbl">Entries</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num" id="s-streak">0</div>
+      <div class="stat-lbl">Streak</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num" id="s-cats">0</div>
+      <div class="stat-lbl">Categories</div>
+    </div>
+  </div>
+  <div class="tl-list" id="tl-list"></div>
+</div>
+
+<!-- ════════ PROFILE ════════ -->
+<div id="screen-profile" class="screen">
+  <div class="profile-header">
+    <div class="profile-ava" id="p-ava">T</div>
+    <h2 class="profile-name" id="p-name">Terran</h2>
+    <p class="profile-email" id="p-email">Anonymous journaler</p>
+  </div>
+
+  <div class="wq-block">
+    <p class="wq-lbl">✦ Reflection of the week</p>
+    <p class="wq-text" id="p-quote">"Small acts, when multiplied by millions, transform the world."</p>
+  </div>
+
+  <div class="impact-block">
+    <p class="impact-title">Your estimated impact</p>
+    <div class="impact-grid">
+      <div class="impact-item">
+        <div class="impact-val" id="i-co2">0<span style="font-size:14px">kg</span></div>
+        <div class="impact-lbl">CO₂ saved (est.)</div>
+      </div>
+      <div class="impact-item">
+        <div class="impact-val" id="i-water">0<span style="font-size:14px">L</span></div>
+        <div class="impact-lbl">Water saved (est.)</div>
+      </div>
+      <div class="impact-item">
+        <div class="impact-val" id="i-acts">0</div>
+        <div class="impact-lbl">Acts this week</div>
+      </div>
+      <div class="impact-item">
+        <div class="impact-val" id="i-days">0</div>
+        <div class="impact-lbl">Days active</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="profile-section">
+    <div class="profile-row">
+      <span class="pr-ico">🔔</span>
+      <div class="pr-info">
+        <div class="pr-main">Daily Reminder</div>
+        <div class="pr-sub">Set a gentle nudge time</div>
+      </div>
+      <span class="pr-arr">›</span>
+    </div>
+    <div class="profile-row">
+      <span class="pr-ico">🔒</span>
+      <div class="pr-info">
+        <div class="pr-main">Privacy & Data</div>
+        <div class="pr-sub">Your data stays on this device</div>
+      </div>
+      <span class="pr-arr">›</span>
+    </div>
+    <div class="profile-row">
+      <span class="pr-ico">💬</span>
+      <div class="pr-info">
+        <div class="pr-main">About Terra</div>
+        <div class="pr-sub">A mirror, not an app</div>
+      </div>
+      <span class="pr-arr">›</span>
+    </div>
+  </div>
+
+  <button class="btn-logout" onclick="doLogout()">Sign out</button>
+</div>
+
+</div><!-- /#app -->
+
+<!-- BOTTOM NAV -->
+<nav id="bottom-nav">
+  <button class="nav-btn active" id="nav-home" onclick="navTo('home')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 12l9-9 9 9M5 10v9a1 1 0 001 1h4v-5h4v5h4a1 1 0 001-1v-9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Home
+  </button>
+  <button class="nav-btn" id="nav-timeline" onclick="navTo('timeline')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6h16M4 10h16M4 14h10M4 18h7" stroke-linecap="round"/></svg>
+    Journal
+  </button>
+  <button class="nav-btn" id="nav-profile" onclick="navTo('profile')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" stroke-linecap="round"/></svg>
+    Profile
+  </button>
+</nav>
+
+<!-- SUGGESTION SHEET -->
+<div id="suggestion-overlay" onclick="onOverlayClick(event)">
+  <div class="sug-sheet">
+    <div class="sug-handle"></div>
+    <div class="sug-success">
+      <div class="sug-check">✓</div>
+      <h3 class="sug-title">Logged with care</h3>
+      <p class="sug-sub">Your act is now part of your story.</p>
+    </div>
+    <p class="sug-list-lbl">What you can do next</p>
+    <div id="sug-cards"></div>
+    <div class="sug-actions">
+      <button class="btn-sug-primary" onclick="goTimeline()">View Journal</button>
+      <button class="btn-sug-ghost" onclick="closeSheet()">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════
+const CATS = [
+  {
+    id:'waste', title:'Waste Disposal', eg:'Used a dustbin today',
+    icon:'🗑️', cls:'cat-waste',
+    prompt:'What did you do with your waste today? Did you sort, compost, or dispose of something responsibly?',
+    tags:['#zerowaste','#recycle','#composting','#nosingleuse','#cleanstreet'],
+    sug:[
+      {e:'♻️',t:'Try composting',d:'Start a small compost bin for kitchen scraps — it reduces waste and enriches soil.'},
+      {e:'🛍️',t:'Carry a cloth bag',d:'Keep a reusable bag with you to avoid plastic at shops and markets every day.'},
+      {e:'📦',t:'Refuse packaging',d:'Next time, politely ask for items without extra plastic wrapping when possible.'}
+    ]
+  },
+  {
+    id:'water', title:'Water Conservation', eg:'Turned off tap while brushing',
+    icon:'💧', cls:'cat-water',
+    prompt:'How did you save water today? Even small actions — a shorter shower, fixing a drip — send ripples forward.',
+    tags:['#savewater','#fixtheleaks','#bucketbath','#waterpositivity','#rainwater'],
+    sug:[
+      {e:'🚿',t:'Time your showers',d:'A 5-minute shower uses roughly 40L less than a 10-minute one. Small shift, big ripple.'},
+      {e:'🪴',t:'Water plants at dusk',d:'Evening watering reduces evaporation by up to 40% compared to midday watering.'},
+      {e:'🌧️',t:'Collect rainwater',d:'A simple bucket can collect enough water for your balcony plants for days.'}
+    ]
+  },
+  {
+    id:'transport', title:'Sustainable Transport', eg:'Cycled to the market',
+    icon:'🚲', cls:'cat-transport',
+    prompt:'How did you move today without burning fuel? Walking, cycling, public transit — every kilometre counts.',
+    tags:['#cycledtoday','#nocar','#publictransit','#walkedinstead','#greenmobility'],
+    sug:[
+      {e:'📅',t:'One no-fuel day weekly',d:'Committing to car-free Wednesdays adds up to 52 days — thousands of km/year.'},
+      {e:'🚌',t:'Map your bus routes',d:'Find the 2-3 most useful bus or metro routes for your regular destinations.'},
+      {e:'🛒',t:'Batch your errands',d:'Combine multiple tasks in a single trip to reduce unnecessary travel.'}
+    ]
+  },
+  {
+    id:'energy', title:'Energy Saving', eg:'Unplugged devices before bed',
+    icon:'⚡', cls:'cat-energy',
+    prompt:'What did you do to reduce energy use? Every switch-off is a quiet vote for the planet.',
+    tags:['#unplugit','#naturallighting','#airconoff','#lowwatts','#solarready'],
+    sug:[
+      {e:'🌞',t:'Use natural light till noon',d:'Open curtains instead of switching on lights. Saves energy and lifts mood naturally.'},
+      {e:'🔌',t:'Identify phantom loads',d:'Chargers, TVs on standby, and microwaves with clocks consume power constantly.'},
+      {e:'🌡️',t:'AC at 24°C, not 18°C',d:'Every degree higher saves about 6% energy. A light blanket bridges the difference.'}
+    ]
+  },
+  {
+    id:'civic', title:'Public Behavior', eg:'Gave directions to a stranger',
+    icon:'🤝', cls:'cat-civic',
+    prompt:'How did you show up for your community today? Civic sense is the invisible fabric of a functioning society.',
+    tags:['#civicsense','#communityfirst','#payitforward','#respectpublicspace','#loudlysilent'],
+    sug:[
+      {e:'🗳️',t:'Stay informed locally',d:'Read about one municipal or local governance issue this week. Awareness precedes change.'},
+      {e:'🧹',t:'Adopt a small space',d:'Take gentle ownership of a corner near you. Small acts of care signal belonging.'},
+      {e:'🗣️',t:'Speak up respectfully',d:'When you see littering or rule-breaking, a calm friendly word often works.'}
+    ]
+  },
+  {
+    id:'nature', title:'Nature Protection', eg:'Planted herbs on my balcony',
+    icon:'🌿', cls:'cat-nature',
+    prompt:'How did you connect with or protect a piece of the natural world today? Even quiet noticing counts.',
+    tags:['#plantbased','#birdwatch','#treelove','#nativeplants','#noplasticinnature'],
+    sug:[
+      {e:'🐝',t:'Support pollinators',d:'Plant one flowering herb like basil on your windowsill. Bees need urban allies.'},
+      {e:'🌳',t:'Sponsor a tree',d:'Many city programs let you sponsor a tree for a small amount. A permanent legacy.'},
+      {e:'📵',t:'One hour in nature',d:'Walk somewhere green this week without your phone. Presence restores the relationship.'}
+    ]
+  },
+  {
+    id:'custom', title:'Custom Action', eg:'Log any meaningful act',
+    icon:'✏️', cls:'cat-custom', custom:true,
+    prompt:'What meaningful civic or environmental act did you do that doesn\'t fit a category? Every act deserves to be remembered.',
+    tags:['#myaction','#impactmatters','#dailyimpact','#beyondcategory'],
+    sug:[
+      {e:'📓',t:'Keep naming your acts',d:'The practice of noticing and naming your actions is itself a discipline of awareness.'},
+      {e:'🔁',t:'Make it a ritual',d:'What if this act became a weekly practice? Ritual turns intention into identity.'},
+      {e:'🌐',t:'Share your pattern',d:'You\'re building a unique impact identity. Consider reflecting on it with someone you trust.'}
+    ]
+  }
+];
+
+const QUOTES = [
+  {q:'"The earth does not belong to us. We belong to the earth."',a:'— Chief Seattle'},
+  {q:'"You cannot get through a single day without having an impact on the world around you."',a:'— Jane Goodall'},
+  {q:'"We are the first generation to feel the impact of climate change and the last generation that can do something about it."',a:'— Barack Obama'}
+];
+
+const WEEK_QUOTES = [
+  '"Small acts, when multiplied by millions, can transform the world." — Howard Zinn',
+  '"We do not inherit the earth from our ancestors; we borrow it from our children." — Native Proverb',
+  '"In every walk with nature, one receives far more than he seeks." — John Muir',
+  '"The environment is where we all meet; where all have a mutual interest." — Lady Bird Johnson',
+  '"Act as if what you do makes a difference. It does." — William James',
+  '"Earth provides enough to satisfy every man\'s needs, but not every man\'s greed." — Gandhi',
+  '"The greatest threat to our planet is the belief that someone else will save it." — Robert Swan'
+];
+
+// ══════════════════════════════════════════
+// STORAGE
+// ══════════════════════════════════════════
+const DB = {
+  getUser: () => { try { return JSON.parse(localStorage.getItem('terra_user')||'null'); } catch(e) { return null; } },
+  setUser: (u) => localStorage.setItem('terra_user', JSON.stringify(u)),
+  delUser: () => localStorage.removeItem('terra_user'),
+  getEntries: () => { try { return JSON.parse(localStorage.getItem('terra_entries')||'[]'); } catch(e) { return []; } },
+  setEntries: (arr) => localStorage.setItem('terra_entries', JSON.stringify(arr)),
+  addEntry: (e) => {
+    const arr = DB.getEntries();
+    arr.unshift(e);
+    DB.setEntries(arr);
+    return arr;
+  }
+};
+
+// ══════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════
+let activeCat = null;
+let pickedImage = null;
+let chosenTags = new Set();
+let authTab = 'login';
+let prevScreen = 'home';
+
+// ══════════════════════════════════════════
+// STREAK
+// ══════════════════════════════════════════
+function calcStreak() {
+  const entries = DB.getEntries();
+  if (!entries.length) return 0;
+  const days = [...new Set(entries.map(e => e.dateStr))].sort().reverse();
+  const today = new Date().toDateString();
+  if (days[0] !== today) return 0;
+  let s = 1;
+  for (let i = 1; i < days.length; i++) {
+    const diff = (new Date(days[i-1]) - new Date(days[i])) / 86400000;
+    if (Math.round(diff) === 1) s++;
+    else break;
+  }
+  return s;
+}
+
+// ══════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════
+function showScreen(name) {
+  const prev = document.querySelector('.screen.active');
+  const next = document.getElementById('screen-' + name);
+  if (!next) return;
+  if (prev) {
+    prev.classList.remove('active');
+    prev.classList.add('slide-out');
+    setTimeout(() => prev && prev.classList.remove('slide-out'), 350);
+  }
+  next.classList.add('active');
+  try { next.scrollTop = 0; } catch(e) {}
+
+  const navNames = ['home','timeline','profile'];
+  const nav = document.getElementById('bottom-nav');
+  if (navNames.includes(name)) {
+    nav.classList.add('visible');
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    const ab = document.getElementById('nav-' + name);
+    if (ab) ab.classList.add('active');
+  } else {
+    nav.classList.remove('visible');
+  }
+  if (name === 'home') refreshHome();
+  if (name === 'timeline') refreshTimeline();
+  if (name === 'profile') refreshProfile();
+}
+
+function navTo(name) { showScreen(name); }
+
+function goBack() {
+  showScreen(prevScreen || 'home');
+}
+
+// ══════════════════════════════════════════
+// SPLASH
+// ══════════════════════════════════════════
+function initSplash() {
+  const q = QUOTES[Math.floor(Math.random() * QUOTES.length)];
+  document.getElementById('splash-quote').innerHTML = q.q;
+  document.getElementById('splash-attr').textContent = q.a;
+}
+
+function navigateFromSplash() {
+  const user = DB.getUser();
+  if (user) showScreen('home');
+  else showScreen('auth');
+}
+
+// ══════════════════════════════════════════
+// AUTH
+// ══════════════════════════════════════════
+function switchTab(mode) {
+  authTab = mode;
+  document.getElementById('tab-login').classList.toggle('active', mode==='login');
+  document.getElementById('tab-signup').classList.toggle('active', mode==='signup');
+  document.getElementById('form-login').style.display = mode==='login' ? 'block' : 'none';
+  document.getElementById('form-signup').style.display = mode==='signup' ? 'block' : 'none';
+  document.getElementById('btn-auth').textContent = mode==='login' ? 'Sign in' : 'Create account';
+}
+
+function doAuth() {
+  if (authTab === 'signup') {
+    const name = document.getElementById('s-name').value.trim();
+    const email = document.getElementById('s-email').value.trim();
+    const pass = document.getElementById('s-pass').value;
+    if (!name) { toast('Enter your name'); return; }
+    if (!email.includes('@')) { toast('Enter a valid email'); return; }
+    if (pass.length < 6) { toast('Password must be 6+ characters'); return; }
+    DB.setUser({ name, email, mode:'email' });
+  } else {
+    const email = document.getElementById('l-email').value.trim();
+    const pass = document.getElementById('l-pass').value;
+    if (!email || !pass) { toast('Fill in all fields'); return; }
+    const existing = DB.getUser();
+    DB.setUser({ name: existing?.name || email.split('@')[0], email, mode:'email' });
+  }
+  showScreen('home');
+}
+
+function doGoogle() {
+  DB.setUser({ name:'Google User', email:'user@gmail.com', mode:'google' });
+  showScreen('home');
+}
+
+function doAnon() {
+  DB.setUser({ name:'Wanderer', email:'', mode:'anon' });
+  showScreen('home');
+}
+
+// ══════════════════════════════════════════
+// HOME
+// ══════════════════════════════════════════
+function timeGreet() {
+  const h = new Date().getHours();
+  if (h < 5) return 'Good night';
+  if (h < 12) return 'Good morning';
+  if (h < 17) return 'Good afternoon';
+  if (h < 21) return 'Good evening';
+  return 'Good night';
+}
+
+function refreshHome() {
+  const user = DB.getUser();
+  document.getElementById('h-greeting').textContent = timeGreet();
+  document.getElementById('h-name').textContent = 'Hello, ' + (user?.name || 'friend');
+  document.getElementById('h-streak').textContent = calcStreak();
+  buildGrid();
+  buildRecent();
+}
+
+function buildGrid() {
+  const grid = document.getElementById('action-grid');
+  grid.innerHTML = '';
+  CATS.forEach((cat, i) => {
+    const d = document.createElement('div');
+    d.className = 'action-card ' + cat.cls + (cat.custom ? ' custom-card' : '');
+    d.style.animationDelay = (i * 0.055) + 's';
+    if (cat.custom) {
+      d.innerHTML = `<div class="action-icon">${cat.icon}</div>
+        <div><div class="action-title">${cat.title}</div><div class="action-eg">${cat.eg}</div></div>`;
+    } else {
+      d.innerHTML = `<div class="action-icon">${cat.icon}</div>
+        <div class="action-title">${cat.title}</div>
+        <div class="action-eg">${cat.eg}</div>`;
+    }
+    d.onclick = () => openEntry(cat.id);
+    grid.appendChild(d);
+  });
+}
+
+function buildRecent() {
+  const entries = DB.getEntries().slice(0, 3);
+  const wrap = document.getElementById('recent-wrap');
+  const list = document.getElementById('recent-list');
+  if (!entries.length) { wrap.style.display = 'none'; return; }
+  wrap.style.display = 'block';
+  list.innerHTML = entries.map(e => {
+    const cat = CATS.find(c => c.id === e.catId) || {};
+    const thumb = e.image
+      ? `<img class="recent-thumb" src="${e.image}" style="width:52px;height:52px;border-radius:10px;object-fit:cover" alt="">`
+      : `<div class="recent-thumb">${cat.icon||'📝'}</div>`;
+    return `<div class="recent-card">
+      ${thumb}
+      <div class="recent-content">
+        <p class="recent-cat-lbl">${cat.title||'Entry'}</p>
+        <p class="recent-text">${e.text}</p>
+        <p class="recent-date">${fmtDate(e.ts)}</p>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════
+// ENTRY
+// ══════════════════════════════════════════
+function openEntry(catId) {
+  activeCat = CATS.find(c => c.id === catId);
+  if (!activeCat) return;
+  pickedImage = null; chosenTags.clear();
+  prevScreen = 'home';
+
+  document.getElementById('e-cat-lbl').textContent = 'Logging';
+  document.getElementById('e-title').textContent = activeCat.title;
+  document.getElementById('e-icon').textContent = activeCat.icon;
+  document.getElementById('e-prompt').textContent = activeCat.prompt;
+  document.getElementById('e-text').value = '';
+  document.getElementById('e-char').textContent = '0';
+  document.getElementById('img-drop').style.display = 'block';
+  document.getElementById('img-prev-box').classList.remove('show');
+  document.getElementById('btn-submit').disabled = true;
+
+  const tr = document.getElementById('tags-row');
+  tr.innerHTML = activeCat.tags.map(tag =>
+    `<div class="tag-chip" onclick="toggleTag(this,'${tag}')">${tag}</div>`
+  ).join('');
+
+  showScreen('entry');
+}
+
+function onEntryInput() {
+  const val = document.getElementById('e-text').value;
+  const len = Math.min(val.length, 500);
+  document.getElementById('e-char').textContent = len;
+  document.getElementById('btn-submit').disabled = val.trim().length < 5;
+  if (val.length > 500) document.getElementById('e-text').value = val.slice(0, 500);
+}
+
+function toggleTag(el, tag) {
+  if (chosenTags.has(tag)) { chosenTags.delete(tag); el.classList.remove('on'); }
+  else { chosenTags.add(tag); el.classList.add('on'); }
+}
+
+function onImagePick(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    pickedImage = ev.target.result;
+    document.getElementById('img-prev').src = pickedImage;
+    document.getElementById('img-prev-box').classList.add('show');
+    document.getElementById('img-drop').style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+}
+
+function clearImage() {
+  pickedImage = null;
+  document.getElementById('img-prev-box').classList.remove('show');
+  document.getElementById('img-drop').style.display = 'block';
+  document.getElementById('img-file').value = '';
+}
+
+function doSubmit() {
+  const text = document.getElementById('e-text').value.trim();
+  if (!text || text.length < 5) return;
+  const entry = {
+    id: Date.now(),
+    catId: activeCat.id,
+    text,
+    image: pickedImage,
+    tags: [...chosenTags],
+    dateStr: new Date().toDateString(),
+    ts: Date.now()
+  };
+  DB.addEntry(entry);
+  openSugSheet(activeCat);
+}
+
+// ══════════════════════════════════════════
+// SUGGESTION SHEET
+// ══════════════════════════════════════════
+function openSugSheet(cat) {
+  const overlay = document.getElementById('suggestion-overlay');
+  const cards = document.getElementById('sug-cards');
+  cards.innerHTML = cat.sug.map(s => `
+    <div class="sug-card">
+      <div class="sug-card-ico">${s.e}</div>
+      <div class="sug-card-title">${s.t}</div>
+      <div class="sug-card-text">${s.d}</div>
+    </div>
+  `).join('');
+  overlay.classList.add('open');
+}
+
+function onOverlayClick(e) {
+  if (e.target === document.getElementById('suggestion-overlay')) closeSheet();
+}
+function closeSheet() {
+  document.getElementById('suggestion-overlay').classList.remove('open');
+  showScreen('home');
+}
+function goTimeline() {
+  document.getElementById('suggestion-overlay').classList.remove('open');
+  showScreen('timeline');
+}
+
+// ══════════════════════════════════════════
+// TIMELINE
+// ══════════════════════════════════════════
+function refreshTimeline() {
+  const entries = DB.getEntries();
+  const streak = calcStreak();
+  const cats = new Set(entries.map(e => e.catId));
+  document.getElementById('s-entries').textContent = entries.length;
+  document.getElementById('s-streak').textContent = streak;
+  document.getElementById('s-cats').textContent = cats.size;
+
+  const list = document.getElementById('tl-list');
+  if (!entries.length) {
+    list.innerHTML = `<div class="empty-state">
+      <div class="empty-ico">🌱</div>
+      <h3 class="empty-h">Your journal awaits</h3>
+      <p class="empty-p">Log your first act to begin your story</p>
+    </div>`;
+    return;
+  }
+  list.innerHTML = entries.map((e, i) => {
+    const cat = CATS.find(c => c.id === e.catId) || {};
+    const imgEl = e.image ? `<img class="tl-card-img" src="${e.image}" alt="">` : '';
+    const tagsEl = e.tags && e.tags.length
+      ? `<div class="tl-tags">${e.tags.map(t => `<span class="tl-tag">${t}</span>`).join('')}</div>`
+      : '';
+    return `<div class="tl-card" style="animation-delay:${i*0.06}s">
+      ${imgEl}
+      <div class="tl-card-body">
+        <div class="tl-meta">
+          <span class="tl-cat-badge">${cat.icon||''} ${cat.title||'Entry'}</span>
+          <span class="tl-date">${fmtDate(e.ts)}</span>
+        </div>
+        <p class="tl-text">${e.text}</p>
+        ${tagsEl}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════
+// PROFILE
+// ══════════════════════════════════════════
+function refreshProfile() {
+  const user = DB.getUser();
+  const entries = DB.getEntries();
+  if (user) {
+    document.getElementById('p-ava').textContent = (user.name||'T')[0].toUpperCase();
+    document.getElementById('p-name').textContent = user.name || 'Terran';
+    document.getElementById('p-email').textContent = user.mode === 'anon' ? 'Anonymous journaler' : (user.email || '');
+  }
+  document.getElementById('p-quote').textContent = WEEK_QUOTES[new Date().getDay() % WEEK_QUOTES.length];
+
+  // Impact estimates
+  let co2 = 0, water = 0;
+  entries.forEach(e => {
+    if (e.catId === 'transport') co2 += 1.8;
+    if (e.catId === 'energy') co2 += 0.9;
+    if (e.catId === 'water') water += 35;
+    if (e.catId === 'waste') co2 += 0.4;
+  });
+  const thisWeek = entries.filter(e => Date.now() - e.ts < 7 * 86400000).length;
+  const activeDays = new Set(entries.map(e => e.dateStr)).size;
+  document.getElementById('i-co2').innerHTML = Math.round(co2) + '<span style="font-size:14px">kg</span>';
+  document.getElementById('i-water').innerHTML = Math.round(water) + '<span style="font-size:14px">L</span>';
+  document.getElementById('i-acts').textContent = thisWeek;
+  document.getElementById('i-days').textContent = activeDays;
+}
+
+function doLogout() {
+  if (confirm('Sign out? Your journal entries stay on this device.')) {
+    DB.delUser(); showScreen('auth');
+  }
+}
+
+// ══════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════
+function fmtDate(ts) {
+  const d = new Date(ts), now = new Date();
+  const diff = Math.floor((now - d) / 1000);
+  if (diff < 60) return 'Just now';
+  if (diff < 3600) return Math.floor(diff/60) + 'm ago';
+  if (diff < 86400) return Math.floor(diff/3600) + 'h ago';
+  if (diff < 172800) return 'Yesterday';
+  return d.toLocaleDateString('en-US', { day:'numeric', month:'short' });
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  initSplash();
+  const user = DB.getUser();
+  // Auto-advance from splash if user exists
+  if (user) {
+    setTimeout(() => showScreen('home'), 3000);
+  }
+  // Keyboard handling — push content up when keyboard opens
+  window.visualViewport && window.visualViewport.addEventListener('resize', () => {
+    const app = document.getElementById('app');
+    if (window.visualViewport.height < window.screen.height * 0.75) {
+      app.style.height = window.visualViewport.height + 'px';
+    } else {
+      app.style.height = '100%';
+    }
+  });
+});
+</script>
+</body>
+</html>
